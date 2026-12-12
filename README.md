@@ -1,6 +1,8 @@
 # AI-Powered Smart Warehouse Route Optimizer
 
-![AI-Powered Smart Warehouse Route Optimizer project image](frontend/public/image.png)
+![AI-Powered Smart Warehouse Route Optimizer project image](frontend/public/image1.png)
+![AI-Powered Smart Warehouse Route Optimizer project image](frontend/public/image2.png)
+![AI-Powered Smart Warehouse Route Optimizer project image](frontend/public/image3.png)
 
 A full-stack demonstration of multi-floor warehouse picking optimization. The app combines a FastAPI service, MongoDB inventory, graph-search and TSP heuristics, a Next.js dashboard, Three.js warehouse visualization, and optional Groq-powered order parsing and chat.
 
