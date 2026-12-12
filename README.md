@@ -25,6 +25,8 @@ Browser
 
 The frontend is in `frontend/`; the backend application and algorithm modules are in `backend/`. API routes and JSON response shapes are unchanged by this deployment setup.
 
+Backend-specific setup, endpoints, algorithms, and deployment notes are in [backend/README.md](./backend/README.md).
+
 ## Algorithmic complexity
 
 Let `V` and `E` be the vertices and edges explored in the warehouse graph, `k` be the number of route stops (including the packing station), `L` be the elevator locations considered by an A* heuristic, and `I` be the number of improving 2-Opt passes.

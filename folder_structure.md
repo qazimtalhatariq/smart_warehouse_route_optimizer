@@ -6,6 +6,7 @@ AI_Powered_Smart_Warehouse_Route_Optimizer/
 ├── README.md
 ├── folder_structure.md
 ├── backend/
+│   ├── README.md
 │   ├── .env.example
 │   ├── Procfile
 │   ├── requirements.txt
