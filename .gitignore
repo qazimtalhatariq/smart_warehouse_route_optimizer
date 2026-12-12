@@ -1,0 +1,31 @@
+# Python environments and generated files
+backend/venv/
+backend/db/venv/
+**/__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+coverage/
+dist/
+build/
+
+# Local environment variables (keep .env.example files versioned)
+.env
+.env.local
+**/.env
+**/.env.local
+.env.*.local
+**/.env.*.local
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.log
+.idea/
+.vscode/*.log
