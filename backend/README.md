@@ -1,3 +1,13 @@
+---
+title: Smart Warehouse Route Optimizer API
+emoji: 📦
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Backend — Smart Warehouse Route Optimizer
 
 The backend is a FastAPI service that reads warehouse and product data from MongoDB, computes multi-floor picking routes, and optionally uses Groq for natural-language order parsing and route analysis.
@@ -18,6 +28,8 @@ For the complete project overview, frontend setup, and deployment flow, see the 
 ```text
 backend/
 ├── .env.example
+├── .dockerignore          # Excludes local secrets and Python build artifacts
+├── Dockerfile             # Hugging Face Spaces Docker deployment (port 7860)
 ├── Procfile
 ├── requirements.txt
 ├── main.py                 # FastAPI app, request models, CORS, and API routes
@@ -134,15 +146,18 @@ Let `V` and `E` be the explored graph vertices and edges, `k` be the number of s
 
 2-Opt is a local-search improvement; it does not guarantee a globally optimal TSP tour. Benchmark timings also include Python and database/runtime overhead.
 
-## Deployment
+## Deployment — Hugging Face Spaces
 
-For Render or Railway:
+The [Dockerfile](./Dockerfile) uses `python:3.11-slim`, installs `requirements.txt`, copies the backend source, and starts Uvicorn on port `7860`. The [`.dockerignore`](./.dockerignore) keeps local environment files, virtual environments, and Python cache files out of the image build context.
 
-1. Set the service root directory to `backend`.
-2. Install with `pip install -r requirements.txt`.
-3. Use the included `Procfile` (`uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}`), or configure the platform's start command to use its `PORT`.
-4. Configure `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` in the hosting provider's environment settings. Add `GROQ_API_KEY` only if Groq features are wanted.
-5. Seed the configured database once if it does not already contain the required warehouse and product data.
+1. Create a Hugging Face Space and choose **Docker** as the SDK.
+2. Put the contents of this `backend/` directory at the root of the Space repository. The Dockerfile expects `requirements.txt`, `main.py`, `ai/`, `core/`, and `db/` at the build-context root; do not nest them under another `backend/` directory in the Space.
+3. Set the Space app port to `7860` if the Space configuration asks for one. The Dockerfile exposes this port and binds Uvicorn to `0.0.0.0`.
+4. Add `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` in **Space Settings → Variables and secrets**. Set `ALLOWED_ORIGINS` to the deployed frontend URL(s), separated by commas.
+5. Add `GROQ_API_KEY` as a Space secret only when enabling Groq. Never commit actual credentials.
+6. If the Space database has no warehouse/products yet, seed it once from an environment with the backend dependencies installed using `python -m db.seed`.
+
+**Important:** `seed_database()` deletes and replaces documents in the `warehouses`, `products`, and `orders` collections. Back up any data you need and only run it when replacing demo data is intended.
 
 This API currently has no authentication or rate limiting. Restrict its network access or add appropriate access controls before exposing it as a public production service. Configure `ALLOWED_ORIGINS` to the actual frontend URL rather than relying on the permissive `*` default.
 

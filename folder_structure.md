@@ -8,6 +8,8 @@ AI_Powered_Smart_Warehouse_Route_Optimizer/
 ├── backend/
 │   ├── README.md
 │   ├── .env.example
+│   ├── .dockerignore                   # Excludes local secrets and build artifacts
+│   ├── Dockerfile                      # Hugging Face Spaces backend container
 │   ├── Procfile
 │   ├── requirements.txt
 │   ├── main.py                         # FastAPI routes and CORS configuration

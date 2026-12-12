@@ -114,20 +114,23 @@ npm run build
 
 ## Deployment
 
-### Backend — Render or Railway
+### Backend — Hugging Face Spaces
 
-1. Create a Python web service with the repository root directory set to `backend`.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. Use `uvicorn main:app --host 0.0.0.0 --port $PORT` as the start command; the included `backend/Procfile` also supplies a default port of `8000`.
-4. Configure `MONGO_URI` (Atlas recommended), `DB_NAME`, and `ALLOWED_ORIGINS` in the service environment. Set `ALLOWED_ORIGINS` to the deployed frontend origin(s), comma-separated.
-5. Set `GROQ_API_KEY` only when enabling Groq. Seed the database once against the configured database with `python -m db.seed`.
+The backend is containerized by [backend/Dockerfile](./backend/Dockerfile) and listens on port `7860`.
+
+1. Create a Hugging Face Space and select **Docker** as its SDK.
+2. The Dockerfile expects `requirements.txt`, `main.py`, and the backend package folders at the build-context root. Put the contents of `backend/` at the root of the Space repository; do not nest them in another `backend/` directory.
+3. Configure `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` under the Space **Settings → Variables and secrets**. Set `ALLOWED_ORIGINS` to the deployed frontend origin(s), comma-separated.
+4. Add `GROQ_API_KEY` as a secret only if Groq features are wanted. Keep all credentials out of repository files.
+5. Set the Space app port to `7860` if prompted. The included Dockerfile exposes and starts Uvicorn on that port.
+6. Seed the configured MongoDB database once from an environment with the backend dependencies installed by running `python -m db.seed`. The seed script deletes and replaces the demo warehouse, products, and orders, so do not run it against data you need to keep.
 
 ### Frontend — Vercel
 
 1. Import the repository and set the Vercel project root directory to `frontend`.
 2. Add `NEXT_PUBLIC_API_URL` with the deployed backend base URL, without a trailing slash.
 3. Deploy using the existing Next.js build configuration.
-4. Add the deployed frontend origin to backend `ALLOWED_ORIGINS` and redeploy the backend if needed.
+4. Add the deployed frontend origin to the Hugging Face Space's `ALLOWED_ORIGINS` variable and restart the Space if needed.
 
 For Atlas, grant network access only to the backend host's required egress addresses where available, and use a least-privilege database user. Do not expose server credentials as `NEXT_PUBLIC_*` variables.
 
