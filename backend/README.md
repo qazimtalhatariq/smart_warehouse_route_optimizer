@@ -1,13 +1,3 @@
----
-title: Smart Warehouse Route Optimizer API
-emoji: 📦
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # Backend — Smart Warehouse Route Optimizer
 
 The backend is a FastAPI service that reads warehouse and product data from MongoDB, computes multi-floor picking routes, and optionally uses Groq for natural-language order parsing and route analysis.
@@ -28,9 +18,7 @@ For the complete project overview, frontend setup, and deployment flow, see the 
 ```text
 backend/
 ├── .env.example
-├── .dockerignore          # Excludes local secrets and Python build artifacts
-├── Dockerfile             # Hugging Face Spaces Docker deployment (port 7860)
-├── Procfile
+├── vercel.json            # Vercel Python Function build and route configuration
 ├── requirements.txt
 ├── main.py                 # FastAPI app, request models, CORS, and API routes
 ├── ai/
@@ -146,20 +134,21 @@ Let `V` and `E` be the explored graph vertices and edges, `k` be the number of s
 
 2-Opt is a local-search improvement; it does not guarantee a globally optimal TSP tour. Benchmark timings also include Python and database/runtime overhead.
 
-## Deployment — Hugging Face Spaces
+## Deployment — Vercel
 
-The [Dockerfile](./Dockerfile) uses `python:3.11-slim`, installs `requirements.txt`, copies the backend source, and starts Uvicorn on port `7860`. The [`.dockerignore`](./.dockerignore) keeps local environment files, virtual environments, and Python cache files out of the image build context.
+The [Vercel configuration](./vercel.json) builds `main.py` with Vercel's Python runtime and forwards incoming paths to the FastAPI application.
 
-1. Create a Hugging Face Space and choose **Docker** as the SDK.
-2. Put the contents of this `backend/` directory at the root of the Space repository. The Dockerfile expects `requirements.txt`, `main.py`, `ai/`, `core/`, and `db/` at the build-context root; do not nest them under another `backend/` directory in the Space.
-3. Set the Space app port to `7860` if the Space configuration asks for one. The Dockerfile exposes this port and binds Uvicorn to `0.0.0.0`.
-4. Add `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` in **Space Settings → Variables and secrets**. Set `ALLOWED_ORIGINS` to the deployed frontend URL(s), separated by commas.
-5. Add `GROQ_API_KEY` as a Space secret only when enabling Groq. Never commit actual credentials.
-6. If the Space database has no warehouse/products yet, seed it once from an environment with the backend dependencies installed using `python -m db.seed`.
+1. Import the repository into Vercel as a separate backend project.
+2. Set the Vercel project's **Root Directory** to `backend`. This makes `vercel.json`, `requirements.txt`, `main.py`, and the `ai/`, `core/`, and `db/` packages available at the project root.
+3. Use the **Other** framework preset if Vercel asks for one. The checked-in `vercel.json` configures the Python build and request routing; dependencies are declared in `requirements.txt`.
+4. Add `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` in the Vercel project's **Environment Variables**. Set `ALLOWED_ORIGINS` to the frontend's deployed origin. Add preview origins explicitly if browser access from preview deployments is needed.
+5. Add `GROQ_API_KEY` as an environment variable only when Groq features are wanted. Never commit real credentials.
+6. Deploy, then check `/` for the health response and `/docs` for the interactive API documentation.
+7. Seed the configured database once from a local environment with the backend dependencies installed: `python -m db.seed`.
 
 **Important:** `seed_database()` deletes and replaces documents in the `warehouses`, `products`, and `orders` collections. Back up any data you need and only run it when replacing demo data is intended.
 
-This API currently has no authentication or rate limiting. Restrict its network access or add appropriate access controls before exposing it as a public production service. Configure `ALLOWED_ORIGINS` to the actual frontend URL rather than relying on the permissive `*` default.
+Vercel Functions are serverless and have plan-dependent execution-time and resource limits. Test `/api/benchmark/{warehouse_id}` against the expected catalog size and deployment plan; large workloads may exceed those limits. MongoDB Atlas must allow connections from the deployed backend. This API currently has no authentication or rate limiting, so add access controls before exposing sensitive data publicly. Configure `ALLOWED_ORIGINS` to the actual frontend URL rather than relying on the permissive `*` default.
 
 ## Verification
 

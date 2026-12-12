@@ -1,8 +1,0 @@
-.env
-.env.*
-!.env.example
-.git/
-venv/
-db/venv/
-**/__pycache__/
-*.py[cod]

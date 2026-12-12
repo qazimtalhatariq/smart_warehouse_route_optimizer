@@ -114,25 +114,26 @@ npm run build
 
 ## Deployment
 
-### Backend — Hugging Face Spaces
+### Backend — Vercel
 
-The backend is containerized by [backend/Dockerfile](./backend/Dockerfile) and listens on port `7860`.
+The backend is configured as a Vercel Python Function by [`backend/vercel.json`](./backend/vercel.json), which routes requests to the FastAPI app in `backend/main.py`.
 
-1. Create a Hugging Face Space and select **Docker** as its SDK.
-2. The Dockerfile expects `requirements.txt`, `main.py`, and the backend package folders at the build-context root. Put the contents of `backend/` at the root of the Space repository; do not nest them in another `backend/` directory.
-3. Configure `MONGO_URI`, `DB_NAME`, and `ALLOWED_ORIGINS` under the Space **Settings → Variables and secrets**. Set `ALLOWED_ORIGINS` to the deployed frontend origin(s), comma-separated.
-4. Add `GROQ_API_KEY` as a secret only if Groq features are wanted. Keep all credentials out of repository files.
-5. Set the Space app port to `7860` if prompted. The included Dockerfile exposes and starts Uvicorn on that port.
-6. Seed the configured MongoDB database once from an environment with the backend dependencies installed by running `python -m db.seed`. The seed script deletes and replaces the demo warehouse, products, and orders, so do not run it against data you need to keep.
+1. Import the repository as a new Vercel project and set **Root Directory** to `backend`.
+2. Keep the framework preset on **Other** (or allow Vercel to detect Python) and deploy. Vercel uses `vercel.json` and `requirements.txt` from the backend project root.
+3. In the Vercel project settings, add `MONGO_URI`, `DB_NAME`, `ALLOWED_ORIGINS`, and optionally `GROQ_API_KEY` under **Environment Variables**. Use the production frontend origin in `ALLOWED_ORIGINS`; add preview origins explicitly if preview deployments need browser access.
+4. Seed the database once from a local environment configured with the same MongoDB database: `python -m db.seed`. The seed script deletes and replaces demo warehouse, product, and order documents, so do not run it against data you need to keep.
+5. After deployment, check the backend URL at `/` and its API docs at `/docs`.
 
 ### Frontend — Vercel
 
 1. Import the repository and set the Vercel project root directory to `frontend`.
 2. Add `NEXT_PUBLIC_API_URL` with the deployed backend base URL, without a trailing slash.
 3. Deploy using the existing Next.js build configuration.
-4. Add the deployed frontend origin to the Hugging Face Space's `ALLOWED_ORIGINS` variable and restart the Space if needed.
+4. Add the deployed frontend origin to the backend Vercel project's `ALLOWED_ORIGINS` variable and redeploy the backend if needed.
 
 For Atlas, grant network access only to the backend host's required egress addresses where available, and use a least-privilege database user. Do not expose server credentials as `NEXT_PUBLIC_*` variables.
+
+Vercel Functions are serverless and have plan-dependent execution limits. Test the benchmark endpoint with the expected catalog size and Vercel plan; large benchmark workloads may exceed function limits. This API also has no authentication or rate limiting, so do not expose sensitive warehouse data publicly without adding access controls.
 
 ## Verification commands
 
